@@ -1,4 +1,6 @@
 HELP.md
+NOTES.md
+PLANNING.md
 .gradle
 build/
 !gradle/wrapper/gradle-wrapper.jar
@@ -35,3 +37,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Secrets ###
+secrets.properties
