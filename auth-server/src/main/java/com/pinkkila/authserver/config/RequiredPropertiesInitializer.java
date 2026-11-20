@@ -23,10 +23,8 @@ public class RequiredPropertiesInitializer implements ApplicationContextInitiali
             "spring.security.oauth2.authorizationserver.issuer",
             STORE_BFF + "client-secret",
             STORE_BFF + "redirect-uris[0]",
-            STORE_BFF + "post-logout-redirect-uris[0]",
-            "app.signing-key.key-id",
-            "app.signing-key.private-key",
-            "app.signing-key.public-key"
+            STORE_BFF + "post-logout-redirect-uris[0]"
+            // The signing keys aren't listed: SigningKeyConfig checks them and says what's missing.
     };
 
     @Override

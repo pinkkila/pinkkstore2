@@ -8,6 +8,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static com.pinkkila.authserver.security.AuthorizationCodeFlow.REDIRECT_URI;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -45,14 +48,15 @@ class AuthorizationServerEndpointsTests {
     }
 
     @Test
-    @DisplayName("Should publish only the public part of the configured signing key")
-    void jwks_HasConfiguredPublicKey() throws Exception {
+    @DisplayName("Should publish every configured signing key, the active one and the one that doesn't sign yet, but only their public parts")
+    void jwks_HasEveryPublicKey() throws Exception {
         this.mockMvc.perform(get("/oauth2/jwks"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.keys.length()").value(1))
-                .andExpect(jsonPath("$.keys[0].kty").value("RSA"))
-                .andExpect(jsonPath("$.keys[0].kid").value("test-1"))
-                .andExpect(jsonPath("$.keys[0].d").doesNotExist());
+                .andExpect(jsonPath("$.keys.length()").value(2))
+                .andExpect(jsonPath("$.keys[*].kid", contains("test-1", "test-2")))
+                .andExpect(jsonPath("$.keys[*].kty", everyItem(is("RSA"))))
+                .andExpect(jsonPath("$.keys[*].d").isEmpty())
+                .andExpect(jsonPath("$.keys[*].p").isEmpty());
     }
 
 }

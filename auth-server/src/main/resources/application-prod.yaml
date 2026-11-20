@@ -1,6 +1,7 @@
 # Production behavior, and every environment-specific value without a default.
 # Each placeholder below must also be listed in RequiredPropertiesInitializer.REQUIRED_IN_PROD,
-# because Spring Boot's binder doesn't fail on an unresolvable placeholder by itself.
+# because Spring Boot's binder doesn't fail on an unresolvable placeholder by itself. The signing keys are the
+# exception: SigningKeyConfig checks them.
 spring:
   security:
     oauth2:
@@ -21,10 +22,13 @@ spring:
     password: ${AUTH_DB_PASSWORD}
 
 app:
-  signing-key:
-    key-id: ${AUTH_SIGNING_KEY_ID}
-    private-key: ${AUTH_SIGNING_PRIVATE_KEY_LOCATION}
-    public-key: ${AUTH_SIGNING_PUBLIC_KEY_LOCATION}
+  # The key ring has a variable number of keys, so it's set with Spring Boot's indexed environment variables instead
+  # of placeholders (see the README): APP_SIGNINGKEYS_ACTIVEKEYID, and for each key n APP_SIGNINGKEYS_KEYS_n_KEYID,
+  # APP_SIGNINGKEYS_KEYS_n_PRIVATEKEY and APP_SIGNINGKEYS_KEYS_n_PUBLICKEY. These empty values replace the
+  # development key from application.yaml, so a missing variable stops startup instead of using the dev key.
+  signing-keys:
+    active-key-id: ""
+    keys: [ ]
 
 server:
   forward-headers-strategy: framework

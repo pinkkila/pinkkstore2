@@ -1,7 +1,13 @@
 # Overrides for tests, activated with @ActiveProfiles("test") (included in @IntegrationTest).
 app:
-  signing-key:
-    key-id: test-1
-    # A key pair used only by tests. It signs nothing real.
-    private-key: classpath:keys/test-only-signing-key.pem
-    public-key: classpath:keys/test-only-signing-key.pub.pem
+  # Two key pairs used only by tests, which sign nothing real. test-1 signs, and test-2 is published without signing,
+  # like a new key in the first step of a rotation. So every test also checks that only the active key signs.
+  signing-keys:
+    active-key-id: test-1
+    keys:
+      - key-id: test-1
+        private-key: classpath:keys/test-only-1.pem
+        public-key: classpath:keys/test-only-1.pub.pem
+      - key-id: test-2
+        private-key: classpath:keys/test-only-2.pem
+        public-key: classpath:keys/test-only-2.pub.pem

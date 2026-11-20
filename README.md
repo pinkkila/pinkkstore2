@@ -59,6 +59,8 @@ no consent screen, because the BFF is a first-party client.
   in other services ([ADR 0002](docs/adr/0002-user-id-as-subject.md)).
 - **Restarts don't sign anyone out.** OAuth authorizations (including refresh tokens) are stored in the database, and
   tokens are signed with a key loaded from configuration instead of one generated at startup.
+- **Signing keys can be rotated without signing anyone out.** The auth server publishes several keys and signs with
+  one, so tokens signed with the previous key keep verifying ([ADR 0005](docs/adr/0005-signing-key-rotation.md)).
 - **Expired authorizations are deleted.** Spring never deletes stored authorizations, so an hourly job removes each
   one a day after its last token expired. The table doesn't grow forever, and old tokens and emails don't stay in
   the database. Tokens are looked up through hash indexes.
@@ -97,8 +99,22 @@ missing, the server refuses to start and names the missing value.
 | `AUTH_DB_URL`, `AUTH_DB_USERNAME`, `AUTH_DB_PASSWORD`                 | The `auth` database                                |
 | `STORE_BFF_CLIENT_SECRET`                                             | Bcrypt hash of the BFF's client secret (`{bcrypt}...`) |
 | `STORE_BFF_URL`, `STORE_WEB_URL`                                      | Public URLs of the BFF and the store               |
-| `AUTH_SIGNING_KEY_ID`                                                 | The signing key's id (`kid`)                       |
-| `AUTH_SIGNING_PRIVATE_KEY_LOCATION`, `AUTH_SIGNING_PUBLIC_KEY_LOCATION` | Locations of the PEM files, e.g. `file:/run/secrets/signing-key.pem` |
+| `APP_SIGNINGKEYS_ACTIVEKEYID`                                         | Id (`kid`) of the key that signs, e.g. `2026-11`   |
+| `APP_SIGNINGKEYS_KEYS_<n>_KEYID`, `APP_SIGNINGKEYS_KEYS_<n>_PRIVATEKEY`, `APP_SIGNINGKEYS_KEYS_<n>_PUBLICKEY` | One set per published key (`n` = 0, 1, …): its id and its PEM files, as locations (`file:/run/secrets/2026-11.pem`) or as `base64:` followed by the base64-encoded file. A retired key has no private key. |
+
+**Rotating the signing key.** Each step below is a configuration change. Roll it out to every instance before
+starting the next step ([ADR 0005](docs/adr/0005-signing-key-rotation.md)):
+
+1. **Publish:** add the new key with both PEM files, and leave `active-key-id` unchanged. Locally, create it with
+   `scripts/generate-dev-keys.sh dev-2`.
+2. **Switch:** set `active-key-id` to the new key, and remove the old key's private key. Keep its public key.
+3. **Retire:** at least 35 minutes later, remove the old key. That's the longest token lifetime (30 minutes) plus the
+   time the api caches keys (5 minutes).
+
+If a key may have leaked, do all three steps at once: add the new key as the active key and remove the leaked one.
+Api calls with access tokens signed by the leaked key fail until the BFF refreshes them, at most 5 minutes later.
+Nobody has to sign in again. Restart the api to stop it trusting the leaked key from its cache straight away. Never
+reuse a key id for a different key, because the api caches keys by id.
 
 ## Running locally
 
@@ -116,7 +132,7 @@ starts its PostgreSQL container and stops it again on shutdown:
 
 ```bash
 cd auth-server
-scripts/generate-dev-keys.sh                              # creates .local/keys/ (gitignored)
+scripts/generate-dev-keys.sh                              # creates .local/keys/dev-1.pem (gitignored)
 ./gradlew bootRun --args='--spring.profiles.active=dev'
 ```
 
@@ -161,6 +177,7 @@ cd store-web && pnpm lint && pnpm typecheck
 | [0002](docs/adr/0002-user-id-as-subject.md)             | The user's id is the token subject         |
 | [0003](docs/adr/0003-database-per-service.md)           | Database per service                       |
 | [0004](docs/adr/0004-no-personal-data-in-id-token.md)   | No personal data in the ID token           |
+| [0005](docs/adr/0005-signing-key-rotation.md)           | Signing key rotation with a key ring in configuration |
 
 ## Known limitations
 
@@ -170,7 +187,7 @@ cd store-web && pnpm lint && pnpm typecheck
 - **No email verification, password reset, rate limiting or account lockout** yet.
 - **The auth server's login session is in memory.** A restart doesn't invalidate tokens, but users have to enter their
   password again the next time they sign in.
-- **One signing key.** There's no key rotation yet. Rotating means publishing the old and the new public key at the
-  same time and signing only with the new one.
+- **Key rotation is manual.** It follows the runbook above. For the AWS deployment, ADR 0005 plans to keep the
+  signing key in AWS KMS, so the private key never leaves KMS.
 - **Refresh tokens aren't rotated,** because Spring's OAuth client doesn't serialize parallel refreshes. A refresh
   token is valid for 24 hours from login.

@@ -55,11 +55,15 @@ spring:
 
 app:
   api-audience: pinkkstore-api
-  # Locally, create the key files with scripts/generate-dev-keys.sh. Paths are relative to auth-server/.
-  signing-key:
-    key-id: ${AUTH_SIGNING_KEY_ID:dev-1}
-    private-key: ${AUTH_SIGNING_PRIVATE_KEY_LOCATION:file:.local/keys/signing-key.pem}
-    public-key: ${AUTH_SIGNING_PUBLIC_KEY_LOCATION:file:.local/keys/signing-key.pub.pem}
+  # The signing key ring (ADR 0005). The JWKS endpoint publishes every key, and only the active key signs. Locally,
+  # create the key files with scripts/generate-dev-keys.sh. Paths are relative to auth-server/. To rotate, see
+  # "Rotating the signing key" in the README.
+  signing-keys:
+    active-key-id: dev-1
+    keys:
+      - key-id: dev-1
+        private-key: file:.local/keys/dev-1.pem
+        public-key: file:.local/keys/dev-1.pub.pem
   # AuthorizationCleanupJob deletes stored authorizations whose tokens all expired more than `retention` ago. The day
   # of grace keeps logout working: the BFF may still send an expired ID token as the id_token_hint.
   authorization-cleanup:
