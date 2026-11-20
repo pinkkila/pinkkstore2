@@ -59,6 +59,9 @@ no consent screen, because the BFF is a first-party client.
   in other services ([ADR 0002](docs/adr/0002-user-id-as-subject.md)).
 - **Restarts don't sign anyone out.** OAuth authorizations (including refresh tokens) are stored in the database, and
   tokens are signed with a key loaded from configuration instead of one generated at startup.
+- **Expired authorizations are deleted.** Spring never deletes stored authorizations, so an hourly job removes each
+  one a day after its last token expired. The table doesn't grow forever, and old tokens and emails don't stay in
+  the database. Tokens are looked up through hash indexes.
 - **Logins are logged** with the user id and IP address. Failed logins are logged with the reason. Emails and
   passwords never appear in the logs.
 

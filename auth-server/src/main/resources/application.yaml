@@ -60,6 +60,11 @@ app:
     key-id: ${AUTH_SIGNING_KEY_ID:dev-1}
     private-key: ${AUTH_SIGNING_PRIVATE_KEY_LOCATION:file:.local/keys/signing-key.pem}
     public-key: ${AUTH_SIGNING_PUBLIC_KEY_LOCATION:file:.local/keys/signing-key.pub.pem}
+  # AuthorizationCleanupJob deletes stored authorizations whose tokens all expired more than `retention` ago. The day
+  # of grace keeps logout working: the BFF may still send an expired ID token as the id_token_hint.
+  authorization-cleanup:
+    cron: "0 0 * * * *"   # every hour, on the hour
+    retention: 1d
 
 management:
   endpoints:
