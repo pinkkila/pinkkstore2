@@ -40,3 +40,5 @@ out/
 
 ### Secrets ###
 secrets.properties
+# Local-only files such as the auth-server's dev signing keys
+**/.local/
