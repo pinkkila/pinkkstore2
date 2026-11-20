@@ -161,7 +161,7 @@ class RegistrationTests {
         return get("/oauth2/authorize")
                 .queryParam("response_type", "code")
                 .queryParam("client_id", "store-bff")
-                .queryParam("scope", "openid email store")
+                .queryParam("scope", "openid store")
                 .queryParam("state", "journey-state")
                 .queryParam("redirect_uri", "http://localhost:8080/login/oauth2/code/store-bff")
                 .queryParam("code_challenge", challenge)

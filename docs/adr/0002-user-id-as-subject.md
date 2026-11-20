@@ -24,7 +24,8 @@ Users still sign in with their email, because that's what customers expect.
   and returns a standard Spring Security `User` whose *username is the UUID*. `Authentication.getName()` is therefore
   the UUID everywhere: in `sub`, in the stored OAuth authorizations (`principal_name`) and in the logout check that
   compares the ID token's `sub` with the signed-in user.
-- The email is sent as a separate `email` claim, so the api can show it and keep its copy up to date.
+- The email is sent as a separate `email` claim in the access token, so the api can show it and keep its copy up to
+  date. The ID token doesn't carry it ([ADR 0004](0004-no-personal-data-in-id-token.md)).
 
 ## Consequences
 

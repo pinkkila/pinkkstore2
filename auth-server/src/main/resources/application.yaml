@@ -32,9 +32,9 @@ spring:
               post-logout-redirect-uris:
                 # Must match store-bff's app.web-uri exactly
                 - "${STORE_WEB_URL:http://localhost:3000}"
+              # No email scope: the BFF doesn't need the email, and the ID token carries no personal data (ADR 0004)
               scopes:
                 - openid
-                - email
                 - store
             # Consent screens are for third-party apps. store-bff is our own app.
             require-authorization-consent: false

@@ -68,12 +68,16 @@ no consent screen, because the BFF is a first-party client.
 |---------|---------------------------------|-------------------------------------|
 | `sub`   | User UUID                       | User UUID                           |
 | `aud`   | `pinkkstore-api`                | `store-bff`                         |
-| `scope` | `openid email store`            | –                                   |
+| `scope` | `openid store`                  | –                                   |
 | `roles` | e.g. `["CUSTOMER"]`             | –                                   |
-| `email` | The user's email                | The user's email (`email` scope)    |
+| `email` | The user's email                | –                                   |
 
 Roles and the enabled status are read from the database every time a token is issued, so a disabled account can't
 refresh its tokens.
+
+The ID token carries only identifiers and timestamps. The BFF has to send it back through the browser when the user
+signs out (as the `id_token_hint`), so personal data stays out of it. The access token never leaves the server side,
+and the store gets the email from the api ([ADR 0004](docs/adr/0004-no-personal-data-in-id-token.md)).
 
 | What                                | Lifetime                                   |
 |-------------------------------------|--------------------------------------------|
@@ -153,6 +157,7 @@ cd store-web && pnpm lint && pnpm typecheck
 | [0001](docs/adr/0001-single-authorization-server.md)    | One authorization server for customers and employees |
 | [0002](docs/adr/0002-user-id-as-subject.md)             | The user's id is the token subject         |
 | [0003](docs/adr/0003-database-per-service.md)           | Database per service                       |
+| [0004](docs/adr/0004-no-personal-data-in-id-token.md)   | No personal data in the ID token           |
 
 ## Known limitations
 

@@ -76,7 +76,7 @@ class AuthorizationCodeFlowTests {
         Jwt accessToken = this.jwtDecoder.decode(tokens.accessToken());
 
         assertThat(accessToken.getAudience()).containsExactly(API_AUDIENCE);
-        assertThat(accessToken.getClaimAsStringList("scope")).containsExactlyInAnyOrder("openid", "email", "store");
+        assertThat(accessToken.getClaimAsStringList("scope")).containsExactlyInAnyOrder("openid", "store");
         assertThat(accessToken.getClaimAsStringList("roles")).containsExactly("CUSTOMER");
         assertThat(accessToken.getClaimAsString("email")).isEqualTo(tokens.account().getEmail());
     }
@@ -92,8 +92,8 @@ class AuthorizationCodeFlowTests {
     }
 
     @Test
-    @DisplayName("Should issue the ID token for the BFF only, with the nonce and the email but no roles")
-    void idToken_IsForTheBffWithNonceAndEmail() throws Exception {
+    @DisplayName("Should issue the ID token for the BFF only, with identifiers and timestamps but no email or roles")
+    void idToken_IsForTheBffWithoutPersonalData() throws Exception {
         var tokens = this.flow.obtainTokens(this.testAccounts.customer());
 
         Jwt idToken = this.jwtDecoder.decode(tokens.idToken());
@@ -101,8 +101,9 @@ class AuthorizationCodeFlowTests {
         assertThat(idToken.getIssuer()).hasToString(ISSUER);
         assertThat(idToken.getAudience()).containsExactly(CLIENT_ID);
         assertThat(idToken.getClaimAsString("nonce")).isEqualTo(NONCE);
-        assertThat(idToken.getClaimAsString("email")).isEqualTo(tokens.account().getEmail());
-        assertThat(idToken.hasClaim("roles")).isFalse();
+        assertThat(idToken.getClaims().keySet())
+                .as("the BFF sends the ID token through the browser on logout, so it carries no personal data (ADR 0004)")
+                .isSubsetOf("iss", "sub", "aud", "azp", "auth_time", "exp", "iat", "jti", "nonce", "sid");
     }
 
 }

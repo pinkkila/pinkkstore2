@@ -65,6 +65,21 @@ class AuthorizationCodeFlowRejectionTests {
     }
 
     @Test
+    @DisplayName("Should reject the email scope, which store-bff isn't registered for (ADR 0004)")
+    void emailScope_RedirectsWithInvalidScope() throws Exception {
+        String redirect = this.mockMvc.perform(this.flow.authorizationRequest(Pkce.generate(), REDIRECT_URI, "openid email store")
+                        .session(this.session))
+                .andExpect(status().isFound())
+                .andReturn()
+                .getResponse()
+                .getRedirectedUrl();
+
+        assertThat(redirect).startsWith(REDIRECT_URI);
+        assertThat(queryParam(redirect, "error")).isEqualTo("invalid_scope");
+        assertThat(queryParam(redirect, "code")).isNull();
+    }
+
+    @Test
     @DisplayName("Should reject a code exchange with the wrong PKCE code verifier")
     void wrongCodeVerifier_ReturnsInvalidGrant() throws Exception {
         String code = this.flow.authorizationCode(this.session, Pkce.generate());

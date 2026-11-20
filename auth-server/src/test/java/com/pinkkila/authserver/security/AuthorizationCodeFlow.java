@@ -34,7 +34,7 @@ final class AuthorizationCodeFlow {
     static final String CLIENT_ID = "store-bff";
     static final String CLIENT_SECRET = "store-bff-dev-secret";
     static final String REDIRECT_URI = "http://localhost:8080/login/oauth2/code/store-bff";
-    static final String SCOPE = "openid email store";
+    static final String SCOPE = "openid store";
     static final String STATE = "test-state";
     static final String NONCE = "test-nonce";
 
@@ -60,10 +60,14 @@ final class AuthorizationCodeFlow {
     }
 
     MockHttpServletRequestBuilder authorizationRequest(Pkce pkce, String redirectUri) {
+        return authorizationRequest(pkce, redirectUri, SCOPE);
+    }
+
+    MockHttpServletRequestBuilder authorizationRequest(Pkce pkce, String redirectUri, String scope) {
         MockHttpServletRequestBuilder request = get("/oauth2/authorize")
                 .queryParam("response_type", "code")
                 .queryParam("client_id", CLIENT_ID)
-                .queryParam("scope", SCOPE)
+                .queryParam("scope", scope)
                 .queryParam("state", STATE)
                 .queryParam("redirect_uri", redirectUri)
                 .queryParam("nonce", NONCE);
