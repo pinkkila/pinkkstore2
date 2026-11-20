@@ -40,12 +40,58 @@ flowchart LR
 
 | Service                        | Port | Responsibility                                                                 | Status      |
 |--------------------------------|------|--------------------------------------------------------------------------------|-------------|
-| [`auth-server`](auth-server)   | 9000 | Spring Authorization Server: sign-up, login, logout, issues JWTs.              | In progress |
+| [`auth-server`](auth-server)   | 9000 | Spring Authorization Server: sign-up, login, logout, issues JWTs.              | Implemented |
 | [`api`](api)                   | 8090 | Business logic as a Spring Modulith application: catalog, customers, coin wallet. | Scaffolded |
 | [`store-bff`](store-bff)       | 8080 | Confidential OAuth client and gateway for the storefront. Tokens stay server-side. | Scaffolded |
 | [`store-web`](store-web)       | 3000 | Next.js storefront.                                                            | Scaffolded  |
 
 Each service that stores data has its own database ([ADR 0003](docs/adr/0003-database-per-service.md)).
+
+## Authorization server
+
+`auth-server` is a Spring Authorization Server for the whole platform. Customers sign up and sign in on its own
+pages, which are styled like the store. The BFF signs users in with the authorization code flow and PKCE. There is
+no consent screen, because the BFF is a first-party client.
+
+- **Users** are stored in PostgreSQL with bcrypt password hashes and roles (`CUSTOMER`, `EMPLOYEE`, `ADMIN`).
+  Sign-up always creates a `CUSTOMER`. Users sign in with their email, and letter case doesn't matter.
+- **The token subject is the user's UUID**, never the email, so changing an email doesn't change the user's identity
+  in other services ([ADR 0002](docs/adr/0002-user-id-as-subject.md)).
+- **Restarts don't sign anyone out.** OAuth authorizations (including refresh tokens) are stored in the database, and
+  tokens are signed with a key loaded from configuration instead of one generated at startup.
+- **Logins are logged** with the user id and IP address. Failed logins are logged with the reason. Emails and
+  passwords never appear in the logs.
+
+**Tokens**
+
+| Claim   | Access token                    | ID token                            |
+|---------|---------------------------------|-------------------------------------|
+| `sub`   | User UUID                       | User UUID                           |
+| `aud`   | `pinkkstore-api`                | `store-bff`                         |
+| `scope` | `openid email store`            | –                                   |
+| `roles` | e.g. `["CUSTOMER"]`             | –                                   |
+| `email` | The user's email                | The user's email (`email` scope)    |
+
+Roles and the enabled status are read from the database every time a token is issued, so a disabled account can't
+refresh its tokens.
+
+| What                                | Lifetime                                   |
+|-------------------------------------|--------------------------------------------|
+| Authorization server login session  | 12 hours since the browser last visited it |
+| Access token                        | 5 minutes                                  |
+| Refresh token                       | 24 hours from login (not rotated)          |
+
+**Production configuration.** Run with `SPRING_PROFILES_ACTIVE=prod` and these environment variables. If one is
+missing, the server refuses to start and names the missing value.
+
+| Variable                                                              | Value                                              |
+|-----------------------------------------------------------------------|----------------------------------------------------|
+| `AUTH_ISSUER`                                                         | Public URL of the auth server                      |
+| `AUTH_DB_URL`, `AUTH_DB_USERNAME`, `AUTH_DB_PASSWORD`                 | The `auth` database                                |
+| `STORE_BFF_CLIENT_SECRET`                                             | Bcrypt hash of the BFF's client secret (`{bcrypt}...`) |
+| `STORE_BFF_URL`, `STORE_WEB_URL`                                      | Public URLs of the BFF and the store               |
+| `AUTH_SIGNING_KEY_ID`                                                 | The signing key's id (`kid`)                       |
+| `AUTH_SIGNING_PRIVATE_KEY_LOCATION`, `AUTH_SIGNING_PUBLIC_KEY_LOCATION` | Locations of the PEM files, e.g. `file:/run/secrets/signing-key.pem` |
 
 ## Running locally
 
@@ -59,14 +105,32 @@ starts its PostgreSQL container and stops it again on shutdown:
 | `auth-server` | `auth`   | 5432      |
 | `api`         | `api`    | 5433      |
 
+**Authorization server.** Generate the local signing keys once, then start the server with the `dev` profile:
+
 ```bash
-cd auth-server && ./gradlew bootRun
+cd auth-server
+scripts/generate-dev-keys.sh                              # creates .local/keys/ (gitignored)
+./gradlew bootRun --args='--spring.profiles.active=dev'
+```
+
+The `dev` profile creates two demo accounts, both with the password `password`:
+
+| Email                      | Role       |
+|----------------------------|------------|
+| `customer@pinkkstore.dev`  | `CUSTOMER` |
+| `employee@pinkkstore.dev`  | `EMPLOYEE` |
+
+The sign-in page is at http://localhost:9000/login and the sign-up page at http://localhost:9000/register.
+
+**The other services:**
+
+```bash
 cd api && ./gradlew bootRun
 cd store-bff && ./gradlew bootRun
 cd store-web && pnpm install && pnpm dev
 ```
 
-<!-- TODO (Phase 1-4): start order, the dev profile, demo users, dev signing keys, URL to open. -->
+<!-- TODO (Phases 2-4): start order and the URL to open once the store works end to end. -->
 
 ## Running the tests
 
@@ -84,10 +148,21 @@ cd store-web && pnpm lint && pnpm typecheck
 
 ## Architecture decisions
 
-| ADR                                                     | Decision                     |
-|---------------------------------------------------------|------------------------------|
-| [0003](docs/adr/0003-database-per-service.md)           | Database per service         |
+| ADR                                                     | Decision                                   |
+|---------------------------------------------------------|--------------------------------------------|
+| [0001](docs/adr/0001-single-authorization-server.md)    | One authorization server for customers and employees |
+| [0002](docs/adr/0002-user-id-as-subject.md)             | The user's id is the token subject         |
+| [0003](docs/adr/0003-database-per-service.md)           | Database per service                       |
 
 ## Known limitations
 
-- Work in progress: the services are scaffolded, and the features described above are being implemented.
+- **Work in progress:** the api, BFF and storefront are scaffolded, and their features are being implemented.
+- **Sign-up reveals registered emails.** "An account with this email already exists" tells a visitor that the email
+  has an account. Real systems avoid this by always answering "check your email" and sending a message instead.
+- **No email verification, password reset, rate limiting or account lockout** yet.
+- **The auth server's login session is in memory.** A restart doesn't invalidate tokens, but users have to enter their
+  password again the next time they sign in.
+- **One signing key.** There's no key rotation yet. Rotating means publishing the old and the new public key at the
+  same time and signing only with the new one.
+- **Refresh tokens aren't rotated,** because Spring's OAuth client doesn't serialize parallel refreshes. A refresh
+  token is valid for 24 hours from login.

@@ -1,3 +1,68 @@
+server:
+  port: 9000
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        name: AUTH_SESSION
+        same-site: lax
+
 spring:
   application:
     name: auth-server
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: ${AUTH_ISSUER:http://localhost:9000}
+        client:
+          # The YAML key is also the registered client's id. It must stay stable, because stored
+          # authorizations reference it.
+          store-bff:
+            registration:
+              client-id: store-bff
+              # In production this is a bcrypt hash ({bcrypt}...). The BFF gets the raw secret.
+              client-secret: "${STORE_BFF_CLIENT_SECRET:{noop}store-bff-dev-secret}"
+              client-authentication-methods:
+                - client_secret_basic
+              authorization-grant-types:
+                - authorization_code
+                - refresh_token
+              redirect-uris:
+                - "${STORE_BFF_URL:http://localhost:8080}/login/oauth2/code/store-bff"
+              post-logout-redirect-uris:
+                # Must match store-bff's app.web-uri exactly
+                - "${STORE_WEB_URL:http://localhost:3000}"
+              scopes:
+                - openid
+                - email
+                - store
+            # Consent screens are for third-party apps. store-bff is our own app.
+            require-authorization-consent: false
+            # PKCE is required even though the client is confidential (RFC 10017)
+            require-proof-key: true
+            token:
+              access-token-time-to-live: 5m
+              # Customers shouldn't be signed out after an hour of shopping
+              refresh-token-time-to-live: 24h
+              # No rotation: Spring's OAuth client doesn't serialize parallel refreshes
+              reuse-refresh-tokens: true
+  # Local defaults. In development, Spring Boot's Docker Compose support overrides these with the
+  # connection details of the container in compose.yaml.
+  datasource:
+    url: ${AUTH_DB_URL:jdbc:postgresql://localhost:5432/auth}
+    username: ${AUTH_DB_USERNAME:auth_server}
+    password: ${AUTH_DB_PASSWORD:auth_server}
+
+app:
+  api-audience: pinkkstore-api
+  # Locally, create the key files with scripts/generate-dev-keys.sh. Paths are relative to auth-server/.
+  signing-key:
+    key-id: ${AUTH_SIGNING_KEY_ID:dev-1}
+    private-key: ${AUTH_SIGNING_PRIVATE_KEY_LOCATION:file:.local/keys/signing-key.pem}
+    public-key: ${AUTH_SIGNING_PUBLIC_KEY_LOCATION:file:.local/keys/signing-key.pub.pem}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

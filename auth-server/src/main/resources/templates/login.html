@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · Pinkkstore</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="page">
+    <section class="card" aria-labelledby="title">
+        <p class="brand">Pinkkstore</p>
+        <h1 id="title">Sign in</h1>
+        <p class="lead">Sign in to continue to the store.</p>
+
+        <p class="alert alert-error" role="alert" th:if="${param.error}">Wrong email or password.</p>
+        <p class="alert alert-info" role="status" th:if="${param.logout}">You have been signed out.</p>
+        <p class="alert alert-info" role="status" th:if="${param.registered}">
+            Your account has been created. Sign in to continue.
+        </p>
+
+        <form class="form" method="post" th:action="@{/login}">
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="button" type="submit">Sign in</button>
+        </form>
+
+        <p class="switch">New to Pinkkstore? <a th:href="@{/register}">Create an account</a></p>
+    </section>
+</main>
+</body>
+</html>

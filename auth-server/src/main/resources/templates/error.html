@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Something went wrong · Pinkkstore</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="page">
+    <section class="card" aria-labelledby="title">
+        <p class="brand">Pinkkstore</p>
+        <h1 id="title" th:text="${status == 404} ? 'Page not found' : 'Something went wrong'">Something went wrong</h1>
+        <p class="lead" th:switch="${status}">
+            <span th:case="400">The sign-in request wasn't valid. Go back to the store and try signing in again.</span>
+            <span th:case="404">This page doesn't exist.</span>
+            <span th:case="*">Please try again in a moment.</span>
+        </p>
+        <p class="hint" th:if="${status}" th:text="'Error ' + ${status}">Error 500</p>
+        <p class="switch"><a th:href="@{/login}">Go to the sign-in page</a></p>
+    </section>
+</main>
+</body>
+</html>

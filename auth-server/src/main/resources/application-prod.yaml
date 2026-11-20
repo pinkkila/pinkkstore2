@@ -1,0 +1,40 @@
+# Production behavior, and every environment-specific value without a default.
+# Each placeholder below must also be listed in RequiredPropertiesInitializer.REQUIRED_IN_PROD,
+# because Spring Boot's binder doesn't fail on an unresolvable placeholder by itself.
+spring:
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: ${AUTH_ISSUER}
+        client:
+          store-bff:
+            registration:
+              client-secret: ${STORE_BFF_CLIENT_SECRET}
+              # A list in a profile file replaces the whole list from application.yaml
+              redirect-uris:
+                - "${STORE_BFF_URL}/login/oauth2/code/store-bff"
+              post-logout-redirect-uris:
+                - "${STORE_WEB_URL}"
+  datasource:
+    url: ${AUTH_DB_URL}
+    username: ${AUTH_DB_USERNAME}
+    password: ${AUTH_DB_PASSWORD}
+
+app:
+  signing-key:
+    key-id: ${AUTH_SIGNING_KEY_ID}
+    private-key: ${AUTH_SIGNING_PRIVATE_KEY_LOCATION}
+    public-key: ${AUTH_SIGNING_PUBLIC_KEY_LOCATION}
+
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        name: __Host-AUTH_SESSION
+        secure: true
+
+logging:
+  structured:
+    format:
+      console: ecs

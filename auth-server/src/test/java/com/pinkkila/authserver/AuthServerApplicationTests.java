@@ -1,13 +1,12 @@
 package com.pinkkila.authserver;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+@IntegrationTest
 class AuthServerApplicationTests {
-    
+
     @Test
     void contextLoads() {
     }
-    
+
 }
