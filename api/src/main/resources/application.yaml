@@ -13,6 +13,23 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # The event publication registry, the transactional outbox for events between modules (ADR 0006)
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          # Flyway creates the table (V1__create_event_publication.sql). Modulith would also create it by default.
+          enabled: false
+      # A completed publication is deleted, so the table holds only events in flight and failed ones
+      completion-mode: delete
+      # How long a publication may stay in each state before it's considered stuck, e.g. because the app stopped
+      # mid-listener. Modulith then marks it FAILED, and FailedEventResubmissionJob retries it. Republishing on
+      # restart (republish-outstanding-events-on-restart) stays off: with several instances, a restarting one could
+      # republish events that another one is still processing.
+      staleness:
+        published: 5m
+        processing: 5m
+        resubmitted: 5m
   security:
     oauth2:
       resourceserver:
@@ -22,3 +39,10 @@ spring:
           issuer-uri: ${AUTH_ISSUER:http://localhost:9000}
           # Must match the auth-server's app.api-audience
           audiences: pinkkstore-api
+
+app:
+  # FailedEventResubmissionJob retries failed event listeners on this schedule, until a listener has been called
+  # max-attempts times in total. Then the publication stays FAILED and is logged at ERROR.
+  event-resubmission:
+    cron: "0 * * * * *"   # every minute, on the minute
+    max-attempts: 5

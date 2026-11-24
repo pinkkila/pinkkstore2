@@ -178,6 +178,7 @@ cd store-web && pnpm lint && pnpm typecheck
 | [0003](docs/adr/0003-database-per-service.md)           | Database per service                       |
 | [0004](docs/adr/0004-no-personal-data-in-id-token.md)   | No personal data in the ID token           |
 | [0005](docs/adr/0005-signing-key-rotation.md)           | Signing key rotation with a key ring in configuration |
+| [0006](docs/adr/0006-modular-monolith.md)               | The api is a modular monolith              |
 
 ## Known limitations
 
