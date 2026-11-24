@@ -13,6 +13,14 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  data:
+    web:
+      pageable:
+        # A Page is written as { content, page: { size, number, totalElements, totalPages } }: a stable JSON
+        # contract, unlike Jackson's view of PageImpl. Spring Boot's default is still "direct".
+        serialization-mode: via_dto
+        # A larger ?size= is lowered to this. The default would be 2000.
+        max-page-size: 100
   # The event publication registry, the transactional outbox for events between modules (ADR 0006)
   modulith:
     events:
