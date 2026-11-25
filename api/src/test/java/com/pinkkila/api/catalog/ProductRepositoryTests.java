@@ -1,13 +1,10 @@
 package com.pinkkila.api.catalog;
 
-import com.pinkkila.api.TestcontainersConfiguration;
-import com.pinkkila.api.shared.jdbc.JdbcConversionConfig;
+import com.pinkkila.api.RepositoryTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jdbc.test.autoconfigure.DataJdbcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
@@ -15,11 +12,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * {@code @DataJdbcTest} doesn't scan configuration classes or components, so the typed id converters are imported.
- */
-@DataJdbcTest
-@Import({TestcontainersConfiguration.class, JdbcConversionConfig.class, CatalogJdbcConverters.class})
+@RepositoryTest
 @DisplayName("Product repository")
 class ProductRepositoryTests {
 

@@ -13,6 +13,9 @@ import java.util.UUID;
 /**
  * The customers module's converters for Spring Data JDBC: {@link CustomerId} to and from {@code uuid}. The
  * {@code subject}'s {@code UserId} converters come from {@code shared}.
+ * <p>
+ * Other modules store {@code CustomerId}s too, e.g. the wallet's {@code customer_id}. Their module tests include this
+ * module for these converters ({@code @ApplicationModuleTest(extraIncludes = "customers")}).
  */
 @Component
 class CustomersJdbcConverters implements JdbcConverters {

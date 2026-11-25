@@ -1,13 +1,10 @@
 package com.pinkkila.api.customers;
 
-import com.pinkkila.api.TestcontainersConfiguration;
-import com.pinkkila.api.shared.jdbc.JdbcConversionConfig;
+import com.pinkkila.api.RepositoryTest;
 import com.pinkkila.api.shared.security.UserId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jdbc.test.autoconfigure.DataJdbcTest;
-import org.springframework.context.annotation.Import;
 
 import java.util.UUID;
 
@@ -16,12 +13,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The repository's own insert and update queries. Parallel calls are tested through the service in
  * {@link CustomerProvisioningTests}.
- * <p>
- * {@code @DataJdbcTest} doesn't scan configuration classes or components, so the typed id converters are imported.
- * {@code JdbcConversionConfig} brings {@code UserId}'s.
  */
-@DataJdbcTest
-@Import({TestcontainersConfiguration.class, JdbcConversionConfig.class, CustomersJdbcConverters.class})
+@RepositoryTest
 @DisplayName("Customer repository")
 class CustomerRepositoryTests {
 
