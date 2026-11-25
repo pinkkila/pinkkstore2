@@ -1,5 +1,6 @@
 package com.pinkkila.api.shared.security;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 
 import java.util.List;
@@ -18,6 +19,9 @@ public final class TestTokens {
 
     public static final List<String> STORE_SCOPES = List.of("openid", "store");
 
+    /** The {@code email} claim of {@link #customer()} tokens. */
+    public static final String CUSTOMER_EMAIL = "customer@example.com";
+
     private TestTokens() {
     }
 
@@ -31,12 +35,23 @@ public final class TestTokens {
     }
 
     public static JwtRequestPostProcessor token(UserId userId, List<String> scopes, List<String> roles) {
+        return token(userId, scopes, roles, CUSTOMER_EMAIL);
+    }
+
+    /**
+     * @param email the {@code email} claim, or {@code null} for a token without one
+     */
+    public static JwtRequestPostProcessor token(UserId userId, List<String> scopes, List<String> roles,
+                                                @Nullable String email) {
         return jwt()
-                .jwt(token -> token
-                        .subject(userId.toString())
-                        .claim("scope", scopes)
-                        .claim("roles", roles)
-                        .claim("email", "customer@example.com"))
+                .jwt(token -> {
+                    token.subject(userId.toString())
+                            .claim("scope", scopes)
+                            .claim("roles", roles);
+                    if (email != null) {
+                        token.claim("email", email);
+                    }
+                })
                 .authorities(SecurityConfig.authoritiesConverter());
     }
 

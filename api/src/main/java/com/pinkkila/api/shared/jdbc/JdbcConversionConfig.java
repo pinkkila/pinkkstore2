@@ -1,8 +1,10 @@
 package com.pinkkila.api.shared.jdbc;
 
+import com.pinkkila.api.shared.security.UserIdJdbcConverters;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.jdbc.core.convert.JdbcCustomConversions;
 import org.springframework.data.jdbc.core.dialect.JdbcDialect;
@@ -18,9 +20,11 @@ import java.util.List;
  * all of it.
  * <p>
  * Public, because repository tests in other modules' packages import it: {@code @DataJdbcTest} doesn't scan
- * configuration classes.
+ * configuration classes. It imports the converters for {@code shared}'s own typed id, {@code UserId}, so those
+ * tests get them too.
  */
 @Configuration(proxyBeanMethods = false)
+@Import(UserIdJdbcConverters.class)
 public class JdbcConversionConfig {
 
     @Bean
