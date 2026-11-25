@@ -10,9 +10,6 @@ spring:
     url: ${API_DB_URL:jdbc:postgresql://localhost:5433/api}
     username: ${API_DB_USERNAME:api}
     password: ${API_DB_PASSWORD:api}
-  mvc:
-    problemdetails:
-      enabled: true
   data:
     web:
       pageable:

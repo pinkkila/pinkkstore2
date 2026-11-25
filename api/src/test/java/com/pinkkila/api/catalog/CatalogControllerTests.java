@@ -144,14 +144,18 @@ class CatalogControllerTests {
         }
 
         @Test
-        @DisplayName("Should return 400 Problem Details for a malformed id, without calling the service")
+        @DisplayName("Should return invalid-request for a malformed id, without calling the service")
         void malformedId_Returns400Problem() throws Exception {
             mockMvc.perform(get("/store/products/not-a-uuid"))
                     .andExpect(status().isBadRequest())
                     .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.type")
+                            .value("https://github.com/pinkkila/pinkkstore/blob/main/docs/problem-types.md#invalid-request"))
+                    .andExpect(jsonPath("$.title").value("Invalid request"))
                     .andExpect(jsonPath("$.status").value(400))
-                    .andExpect(jsonPath("$.instance").value("/store/products/not-a-uuid"));
+                    .andExpect(jsonPath("$.instance").value("/store/products/not-a-uuid"))
+                    .andExpect(jsonPath("$.errors[0].field").value("id"))
+                    .andExpect(jsonPath("$.errors[0].message").value("Invalid value"));
 
             verifyNoInteractions(catalogService);
         }
