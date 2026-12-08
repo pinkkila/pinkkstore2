@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DisplayName("Wallet problem types")
 class WalletProblemHandlerTests {
 
-    private static final String TYPES = "https://github.com/pinkkila/pinkkstore/blob/main/docs/problem-types.md#";
+    private static final String TYPES = "https://github.com/pinkkila/pinkkstore2/blob/main/docs/problem-types.md#";
 
     @TestComponent
     @RestController

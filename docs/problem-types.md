@@ -5,7 +5,7 @@ Every error from the `api` is a Problem Details response (RFC 9457) with the con
 
 ```json
 {
-  "type": "https://github.com/pinkkila/pinkkstore/blob/main/docs/problem-types.md#insufficient-coins",
+  "type": "https://github.com/pinkkila/pinkkstore2/blob/main/docs/problem-types.md#insufficient-coins",
   "title": "Insufficient coins",
   "status": 422,
   "detail": "The wallet has 20 coins, but 80 are required.",

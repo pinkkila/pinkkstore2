@@ -25,7 +25,7 @@ public record ProblemType(String slug, String title, HttpStatus status) {
      * Every type URI starts with this. Change it only together with the docs, and treat a change as a breaking change
      * for clients.
      */
-    public static final String BASE_URI = "https://github.com/pinkkila/pinkkstore/blob/main/docs/problem-types.md#";
+    public static final String BASE_URI = "https://github.com/pinkkila/pinkkstore2/blob/main/docs/problem-types.md#";
 
     private static final Logger log = LoggerFactory.getLogger(ProblemType.class);
 

@@ -35,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DisplayName("Problem Details")
 class ProblemDetailsTests {
 
-    private static final String TYPES = "https://github.com/pinkkila/pinkkstore/blob/main/docs/problem-types.md#";
+    private static final String TYPES = "https://github.com/pinkkila/pinkkstore2/blob/main/docs/problem-types.md#";
 
     @Autowired
     private MockMvc mockMvc;

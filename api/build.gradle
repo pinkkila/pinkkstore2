@@ -52,7 +52,7 @@ dependencies {
     testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
     testImplementation 'org.testcontainers:testcontainers-postgresql'
     // Stands in for the auth-server in JwtValidationTests
-    testImplementation 'org.wiremock.integrations:wiremock-spring-boot:4.4.3'
+//    testImplementation 'org.wiremock.integrations:wiremock-spring-boot:4.4.3'
     testCompileOnly 'org.projectlombok:lombok'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testAnnotationProcessor 'org.projectlombok:lombok'

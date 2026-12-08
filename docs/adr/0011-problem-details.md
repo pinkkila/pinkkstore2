@@ -32,7 +32,7 @@ APIs) gives errors a standard JSON shape, and Spring Framework supports it. But 
 - **Each title is fixed** (RFC 9457, section 3.1.3). `detail` explains the occurrence, but never echoes raw input or
   an exception's message.
 - **Type URIs link to the documentation in the repository:**
-  `https://github.com/pinkkila/pinkkstore/blob/main/docs/problem-types.md#<slug>`.
+  `https://github.com/pinkkila/pinkkstore2/blob/main/docs/problem-types.md#<slug>`.
   - Opening one shows the type's section, with its status, meaning, members and what a client should do.
   - They're absolute, and the same in every environment.
   - `ProblemType.BASE_URI` holds the prefix. It isn't configuration, because an identifier mustn't differ between
@@ -72,7 +72,7 @@ APIs) gives errors a standard JSON shape, and Spring Framework supports it. But 
 ## Consequences
 
 - A client branches on a handful of stable type URIs, and on the status for everything else.
-- The type URIs depend on the repository staying at `github.com/pinkkila/pinkkstore`, on the branch `main`. Moving
+- The type URIs depend on the repository staying at `github.com/pinkkila/pinkkstore2`, on the branch `main`. Moving
   either would be a breaking change for clients. The repository has no remote yet, so the URIs assume it will be
   published there, publicly.
 - Adding a type means: a `ProblemType` constant in the module that owns the error, a section in

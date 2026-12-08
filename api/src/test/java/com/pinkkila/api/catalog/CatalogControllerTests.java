@@ -150,7 +150,7 @@ class CatalogControllerTests {
                     .andExpect(status().isBadRequest())
                     .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                     .andExpect(jsonPath("$.type")
-                            .value("https://github.com/pinkkila/pinkkstore/blob/main/docs/problem-types.md#invalid-request"))
+                            .value("https://github.com/pinkkila/pinkkstore2/blob/main/docs/problem-types.md#invalid-request"))
                     .andExpect(jsonPath("$.title").value("Invalid request"))
                     .andExpect(jsonPath("$.status").value(400))
                     .andExpect(jsonPath("$.instance").value("/store/products/not-a-uuid"))

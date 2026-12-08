@@ -304,7 +304,7 @@ cd store-web && pnpm lint && pnpm typecheck
 - **Work in progress:** the BFF and the storefront are scaffolded, and their features are being implemented.
 - **No purchases yet.** The wallet can debit and refund coins, but nothing calls that over HTTP until the shopping
   phase.
-- **The problem type URIs assume the public repository `github.com/pinkkila/pinkkstore`** on the branch `main`
+- **The problem type URIs assume the public repository `github.com/pinkkila/pinkkstore2`** on the branch `main`
   ([ADR 0011](docs/adr/0011-problem-details.md)).
 - **Deleting an account in the auth server doesn't delete the api's customer or wallet.** That needs a deletion flow
   of its own ([ADR 0010](docs/adr/0010-just-in-time-customer-provisioning.md)).
